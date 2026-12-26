@@ -40,7 +40,9 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: |
+            8.0.x
+            10.0.x
 
       - name: Install SemVer tool
         run: dotnet tool install --global ReleaseTools.SemVer --version 1.0.0
@@ -137,7 +139,9 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: |
+            8.0.x
+            10.0.x
 
       - name: Restore
         run: dotnet restore OnvifDiscovery.sln --disable-build-servers -m:1
@@ -151,7 +155,10 @@ jobs:
           -m:1
           -p:Version="$VERSION"
 
-      - name: Run tests
+      - name: Run tests (.NET 8)
+        run: dotnet OnvifDiscovery.Tests/bin/Release/net8.0/OnvifDiscovery.Tests.dll -noColor -noLogo
+
+      - name: Run tests (.NET 10)
         run: dotnet OnvifDiscovery.Tests/bin/Release/net10.0/OnvifDiscovery.Tests.dll -noColor -noLogo
 
       - name: Pack

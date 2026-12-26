@@ -13,7 +13,10 @@ namespace OnvifDiscovery;
 /// </summary>
 public class Discovery : IDiscovery
 {
+    private static readonly TimeSpan ProbeInterval = TimeSpan.FromMilliseconds(500);
+
     private readonly IUdpClientFactory clientFactory;
+    private readonly TimeProvider timeProvider;
 
     /// <summary>
     ///     Creates an instance of <see cref="Discovery" />
@@ -25,9 +28,13 @@ public class Discovery : IDiscovery
     ///     Creates an instance of <see cref="Discovery" />
     /// </summary>
     /// <param name="clientFactory">An UDP client factory instance</param>
-    public Discovery(IUdpClientFactory clientFactory)
+    public Discovery(IUdpClientFactory clientFactory) : this(clientFactory, TimeProvider.System)
+    { }
+
+    internal Discovery(IUdpClientFactory clientFactory, TimeProvider timeProvider)
     {
         this.clientFactory = clientFactory;
+        this.timeProvider = timeProvider;
     }
 
     /// <summary>
@@ -57,7 +64,7 @@ public class Discovery : IDiscovery
     private async Task DiscoverFromAllInterfaces(ChannelWriter<DiscoveryDevice> channelWriter, int timeout,
         CancellationToken cancellationToken)
     {
-        using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(timeout));
+        using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(timeout), timeProvider);
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
         try
         {
@@ -85,7 +92,7 @@ public class Discovery : IDiscovery
         }
     }
 
-    private static async Task DiscoverFromSingleInterface(ChannelWriter<DiscoveryDevice> channelWriter,
+    private async Task DiscoverFromSingleInterface(ChannelWriter<DiscoveryDevice> channelWriter,
         IUdpClient client, ConcurrentDictionary<string, bool> discoveredDevicesAddresses,
         CancellationToken cancellationToken)
     {
@@ -103,7 +110,7 @@ public class Discovery : IDiscovery
         }
     }
 
-    private static async Task SendProbeMessages(IUdpClient client, Guid messageId, CancellationToken cancellationToken)
+    private async Task SendProbeMessages(IUdpClient client, Guid messageId, CancellationToken cancellationToken)
     {
         var multicastEndpoint =
             new IPEndPoint(IPAddress.Parse(Constants.WS_MULTICAST_ADDRESS), Constants.WS_MULTICAST_PORT);
@@ -111,7 +118,7 @@ public class Discovery : IDiscovery
         while (!cancellationToken.IsCancellationRequested)
         {
             await client.SendAsync(datagram, multicastEndpoint, cancellationToken);
-            await Task.Delay(500, cancellationToken);
+            await Task.Delay(ProbeInterval, timeProvider, cancellationToken);
         }
     }
 

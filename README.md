@@ -93,10 +93,18 @@ Build the solution:
 dotnet build OnvifDiscovery.sln --configuration Release
 ```
 
-Run the xUnit v3 test executable:
+Run the xUnit v3 test executable on each supported framework:
 
 ```bash
-dotnet run --project OnvifDiscovery.Tests/OnvifDiscovery.Tests.csproj --configuration Release
+dotnet run --project OnvifDiscovery.Tests/OnvifDiscovery.Tests.csproj --configuration Release --framework net8.0
+dotnet run --project OnvifDiscovery.Tests/OnvifDiscovery.Tests.csproj --configuration Release --framework net10.0
+```
+
+Integration tests need an active Ethernet or Wi-Fi adapter. They are marked explicit, so the commands above report them
+as "Not Run". Run them on their own with:
+
+```bash
+dotnet run --project OnvifDiscovery.Tests/OnvifDiscovery.Tests.csproj --configuration Release --framework net10.0 -- -explicit only -trait "Category=Integration"
 ```
 
 ## License

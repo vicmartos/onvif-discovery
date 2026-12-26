@@ -6,11 +6,25 @@ namespace OnvifDiscovery.Udp;
 
 internal class UdpClientFactory : IUdpClientFactory
 {
+    private readonly Func<IEnumerable<NetworkInterface>> getNetworkInterfaces;
+    private readonly Func<IPEndPoint, IUdpClient> createClient;
+
+    public UdpClientFactory()
+        : this(NetworkInterface.GetAllNetworkInterfaces, localEndPoint => new UdpClientWrapper(localEndPoint))
+    { }
+
+    internal UdpClientFactory(Func<IEnumerable<NetworkInterface>> getNetworkInterfaces,
+        Func<IPEndPoint, IUdpClient> createClient)
+    {
+        this.getNetworkInterfaces = getNetworkInterfaces;
+        this.createClient = createClient;
+    }
+
     public IEnumerable<IUdpClient> CreateClientForeachInterface()
     {
         var clients = new List<IUdpClient>();
 
-        foreach (var adapter in NetworkInterface.GetAllNetworkInterfaces())
+        foreach (var adapter in getNetworkInterfaces())
         {
             if (!IsValidAdapter(adapter))
             {
@@ -27,7 +41,7 @@ internal class UdpClientFactory : IUdpClientFactory
                 IPEndPoint myLocalEndPoint = new(address, 0); // port does not matter
                 try
                 {
-                    clients.Add(new UdpClientWrapper(myLocalEndPoint));
+                    clients.Add(createClient(myLocalEndPoint));
                 } catch (SocketException)
                 {
                     // Discard clients that produces a SocketException when created
