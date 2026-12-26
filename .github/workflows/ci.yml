@@ -23,7 +23,9 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: |
+            8.0.x
+            10.0.x
 
       - name: Restore
         run: dotnet restore OnvifDiscovery.sln --disable-build-servers -m:1
@@ -75,7 +77,7 @@ jobs:
           /o:"vicmartos"
           /d:sonar.token="$SONAR_TOKEN"
           /d:sonar.exclusions="**/bin/**/*,**/obj/**/*,OnvifDiscovery/Client/OnvifUdpClient.cs"
-          /d:sonar.cs.vscoveragexml.reportsPaths="$RUNNER_TEMP/coverage.xml"
+          /d:sonar.cs.vscoveragexml.reportsPaths="$RUNNER_TEMP/coverage.net8.0.xml,$RUNNER_TEMP/coverage.net10.0.xml"
           /d:sonar.plugin.cache.directory="$RUNNER_TEMP/sonar-cache"
           /d:sonar.qualitygate.wait=true
           /d:sonar.qualitygate.timeout=300
@@ -90,15 +92,27 @@ jobs:
           -m:1
           -p:Version=0.0.0-ci
 
-      - name: Run tests with coverage
+      - name: Run tests with coverage (.NET 8)
+        if: ${{ steps.sonar.outputs.enabled == 'true' }}
+        run: >-
+          "$RUNNER_TEMP/sonar-tools/dotnet-coverage" collect
+          "dotnet OnvifDiscovery.Tests/bin/Release/net8.0/OnvifDiscovery.Tests.dll -noColor -noLogo"
+          -f xml
+          -o "$RUNNER_TEMP/coverage.net8.0.xml"
+
+      - name: Run tests with coverage (.NET 10)
         if: ${{ steps.sonar.outputs.enabled == 'true' }}
         run: >-
           "$RUNNER_TEMP/sonar-tools/dotnet-coverage" collect
           "dotnet OnvifDiscovery.Tests/bin/Release/net10.0/OnvifDiscovery.Tests.dll -noColor -noLogo"
           -f xml
-          -o "$RUNNER_TEMP/coverage.xml"
+          -o "$RUNNER_TEMP/coverage.net10.0.xml"
 
-      - name: Run tests
+      - name: Run tests (.NET 8)
+        if: ${{ steps.sonar.outputs.enabled != 'true' }}
+        run: dotnet OnvifDiscovery.Tests/bin/Release/net8.0/OnvifDiscovery.Tests.dll -noColor -noLogo
+
+      - name: Run tests (.NET 10)
         if: ${{ steps.sonar.outputs.enabled != 'true' }}
         run: dotnet OnvifDiscovery.Tests/bin/Release/net10.0/OnvifDiscovery.Tests.dll -noColor -noLogo
 
