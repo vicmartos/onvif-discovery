@@ -75,6 +75,10 @@ Each `DiscoveryDevice` contains:
 - `Mfr` and `Model`: manufacturer and model parsed from the device scopes when present.
 - `Scopes`: the complete advertised scope list.
 
+Scopes are separated by whitespace and parsed independently as URIs. Metadata uses the `hardware`, `mfr`, `manufacturer`, and `name` categories, matched case-insensitively as the first path segment or directly after a leading `acc` segment (`/acc/mfr/...`). A `hardware` value may span several path segments; the other categories use the last one, so `/name/acc/...` also works. Trailing slashes are ignored, values are percent-decoded with invalid escapes kept as-is, and the first non-blank value advertised for each category is used. Scopes that are not absolute URIs are retained in `Scopes` and ignored for metadata parsing.
+
+For compatibility with v3, when no manufacturer scope is available, `Mfr` falls back to the first word of the decoded device name. This fallback may describe the device name rather than its actual manufacturer. Missing metadata is returned as an empty string; missing scopes produce an empty list.
+
 Results seen on multiple network interfaces are de-duplicated by their advertised service addresses.
 
 ## Network requirements
