@@ -121,18 +121,20 @@ public class Discovery : IDiscovery
     {
         await foreach (var response in client.ReceiveResultsAsync(cancellationToken))
         {
-            var discoveredDevice = ProbeMessageProcessor.ProcessResponse(response, messageId);
-            if (discoveredDevice is null || discoveredDevice.XAddresses.All(discoveredDevicesAddresses.ContainsKey))
+            foreach (var discoveredDevice in ProbeMessageProcessor.ProcessResponse(response, messageId))
             {
-                continue;
-            }
+                if (discoveredDevice.XAddresses.All(discoveredDevicesAddresses.ContainsKey))
+                {
+                    continue;
+                }
 
-            foreach (var xAddress in discoveredDevice.XAddresses)
-            {
-                discoveredDevicesAddresses.TryAdd(xAddress, true);
-            }
+                foreach (var xAddress in discoveredDevice.XAddresses)
+                {
+                    discoveredDevicesAddresses.TryAdd(xAddress, true);
+                }
 
-            await channelWriter.WriteAsync(discoveredDevice, cancellationToken);
+                await channelWriter.WriteAsync(discoveredDevice, cancellationToken);
+            }
         }
     }
 }

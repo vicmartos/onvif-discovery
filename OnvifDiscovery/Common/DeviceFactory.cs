@@ -7,11 +7,11 @@ internal static class DeviceFactory
 {
     internal static DiscoveryDevice CreateDevice(ProbeMatch probeMatch, IPEndPoint remoteEndpoint)
     {
-        var scopes = probeMatch.Scopes.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var scopes = SplitList(probeMatch.Scopes);
         var (model, manufacturer) = ParseScopes(scopes);
         return new DiscoveryDevice(
-            SplitAndTrim(probeMatch.Types),
-            SplitAndTrim(probeMatch.XAddrs),
+            SplitList(probeMatch.Types),
+            SplitList(probeMatch.XAddrs),
             model,
             manufacturer,
             remoteEndpoint.Address.ToString(),
@@ -91,6 +91,6 @@ internal static class DeviceFactory
 
     private static bool IsAccSegment(string segment) => segment.Equals("acc", StringComparison.OrdinalIgnoreCase);
 
-    private static IEnumerable<string> SplitAndTrim(string value) =>
-        value.Split().Select(part => part.Trim());
+    private static string[] SplitList(string value) =>
+        value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 }

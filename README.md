@@ -81,6 +81,8 @@ For compatibility with v3, when no manufacturer scope is available, `Mfr` falls 
 
 Results seen on multiple network interfaces are de-duplicated by their advertised service addresses.
 
+Malformed responses, responses to other probes, and matches that advertise no service address are ignored without interrupting discovery. A single response may produce several devices.
+
 ## Network requirements
 
 WS-Discovery uses IPv4 multicast address `239.255.255.250` on UDP port `3702`. The host and devices must be on a network where multicast traffic is available, and the application must be allowed to send and receive UDP traffic. Only active Ethernet and Wi-Fi interfaces with IPv4 support are used.
