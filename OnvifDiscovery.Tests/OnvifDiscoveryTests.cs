@@ -211,6 +211,22 @@ public sealed class OnvifDiscoveryTests : IDisposable
     }
 
     [Fact]
+    public async Task DiscoverAsync_PublicConstructor_ZeroTimeout_FinishesUsingSystemClock()
+    {
+        // Arrange
+        var client = new FakeUdpClient();
+        SetupClients(client);
+        var discovery = new Discovery(udpClientFactoryMock.Object);
+
+        // Act
+        var devices = await discovery.DiscoverAsync(0, cancellationToken).ToListAsync(cancellationToken);
+
+        // Assert
+        devices.ShouldBeEmpty();
+        client.Closed.IsCompletedSuccessfully.ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task DiscoverAsync_ResendsSameProbe_Every500Milliseconds()
     {
         // Arrange
