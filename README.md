@@ -65,6 +65,8 @@ await discoveryTask;
 
 External cancellation stops discovery with an `OperationCanceledException`. Discovery failures complete the supplied channel with the same exception and fault the returned task.
 
+Receive errors caused by a single peer or datagram, such as the connection resets Windows reports when a device rejects a probe, do not stop discovery. They are retried with a short, increasing delay until the timeout. Any other socket error stops work on that interface and is reported as a `SocketException` whose message includes the interface address.
+
 ## Discovery results
 
 Each `DiscoveryDevice` contains:

@@ -92,14 +92,29 @@ public class Discovery : IDiscovery
         try
         {
             var messageId = Guid.NewGuid();
-            var probeTask = SendProbeMessages(client, messageId, cancellationToken);
+            using var interfaceCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            var probeTask = SendProbeMessages(client, messageId, interfaceCts.Token);
             var discoverMessagesTask =
                 ReceiveDiscoverMessages(channelWriter, client, discoveredDevicesAddresses, messageId,
-                    cancellationToken);
-            await Task.WhenAll(probeTask, discoverMessagesTask);
+                    interfaceCts.Token);
+            // A failure on either side stops the other one. WhenAll reports the failure over the cancellation
+            await Task.WhenAll(CancelOnFailure(probeTask, interfaceCts),
+                CancelOnFailure(discoverMessagesTask, interfaceCts));
         } finally
         {
             client.Close();
+        }
+    }
+
+    private static async Task CancelOnFailure(Task task, CancellationTokenSource cancellationSource)
+    {
+        try
+        {
+            await task;
+        } catch
+        {
+            await cancellationSource.CancelAsync();
+            throw;
         }
     }
 

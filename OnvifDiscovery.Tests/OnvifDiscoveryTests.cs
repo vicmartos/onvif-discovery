@@ -404,6 +404,38 @@ public class OnvifDiscoveryTests
     }
 
     [Fact]
+    public async Task DiscoverAsync_ReceiveFails_StopsProbingAndPropagatesFailure()
+    {
+        // Arrange
+        var failure = new SocketException((int)SocketError.NetworkDown);
+        var probeToken = CancellationToken.None;
+        var udpClientMock = new Mock<IUdpClient>();
+        udpClientFactoryMock.Setup(cf => cf.CreateClientForeachInterface())
+            .Returns(new List<IUdpClient> { udpClientMock.Object });
+        udpClientMock.Setup(cl =>
+                cl.SendAsync(It.IsAny<byte[]>(), It.IsAny<IPEndPoint>(), It.IsAny<CancellationToken>()))
+            .Returns<byte[], IPEndPoint, CancellationToken>(async (_, _, ct) =>
+            {
+                probeToken = ct;
+                await Task.Delay(Timeout.Infinite, ct);
+                return 0;
+            });
+        udpClientMock.Setup(udp => udp.ReceiveResultsAsync(It.IsAny<CancellationToken>())).Throws(failure);
+
+        // Act
+        // The timeout is far longer than the wait, so discovery only finishes in time if the failure stops the probe
+        var discovery = wSDiscovery.DiscoverAsync(Channel.CreateUnbounded<DiscoveryDevice>().Writer, 3600,
+            cancellationToken);
+        var act = () => discovery.WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
+
+        // Assert
+        var exception = await Should.ThrowAsync<SocketException>(act);
+        exception.ShouldBeSameAs(failure);
+        probeToken.IsCancellationRequested.ShouldBeTrue();
+        udpClientMock.Verify(c => c.Close(), Times.Once);
+    }
+
+    [Fact]
     public async Task DiscoverAsync_WithChannelWriter_TwoClients_OneCameraPerclient_ReturnsListWithTwoCameras()
     {
         // Arrange
