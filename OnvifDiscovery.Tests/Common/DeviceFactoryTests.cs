@@ -9,8 +9,8 @@ namespace OnvifDiscovery.Tests.Common;
 
 public class DeviceFactoryTests
 {
-    private static readonly string[] deviceTypes = { "dn:NetworkVideoTransmitter", "tds:Device" };
-    private static readonly string[] xAddresses =
+    private static readonly string[] DeviceTypes = { "dn:NetworkVideoTransmitter", "tds:Device" };
+    private static readonly string[] XAddresses =
     {
         "https://192.168.1.1/onvif/device_service",
         "https://192.168.1.2/onvif/device_service"
@@ -117,7 +117,7 @@ public class DeviceFactoryTests
     public void CreateDevice_Types_Parsed()
     {
         // Arrange
-        var types = string.Join(" ", deviceTypes);
+        var types = string.Join(" ", DeviceTypes);
         var probeMatch = new ProbeMatch
         {
             Scopes = string.Empty,
@@ -131,14 +131,14 @@ public class DeviceFactoryTests
 
         // Assert
         device.Types.Count().ShouldBe(2);
-        device.Types.ShouldBe(deviceTypes);
+        device.Types.ShouldBe(DeviceTypes);
     }
 
     [Fact]
     public void CreateDevice_XAddress_Parsed()
     {
         // Arrange
-        var xaddress = string.Join(" ", xAddresses);
+        var xaddress = string.Join(" ", XAddresses);
         var probeMatch = new ProbeMatch
         {
             Scopes = string.Empty,
@@ -152,7 +152,7 @@ public class DeviceFactoryTests
 
         // Assert
         device.XAddresses.Count().ShouldBe(2);
-        device.XAddresses.ShouldBe(xAddresses);
+        device.XAddresses.ShouldBe(XAddresses);
     }
 
     [Fact]

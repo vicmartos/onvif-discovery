@@ -25,6 +25,12 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
+      - name: Restore
+        run: dotnet restore OnvifDiscovery.sln --disable-build-servers -m:1
+
+      - name: Verify formatting
+        run: dotnet format OnvifDiscovery.sln --verify-no-changes --no-restore
+
       - name: Check SonarQube Cloud configuration
         id: sonar
         env:
@@ -73,9 +79,6 @@ jobs:
           /d:sonar.plugin.cache.directory="$RUNNER_TEMP/sonar-cache"
           /d:sonar.qualitygate.wait=true
           /d:sonar.qualitygate.timeout=300
-
-      - name: Restore
-        run: dotnet restore OnvifDiscovery.sln --disable-build-servers -m:1
 
       - name: Build
         run: >-
